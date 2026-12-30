@@ -26,7 +26,7 @@ jobs:
       - name: Install WeasyPrint system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libgdk-pixbuf2.0-0 libharfbuzz0b libffi-dev shared-mime-info
+          sudo apt-get install -y libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libgdk-pixbuf-2.0-0 libharfbuzz0b libffi-dev shared-mime-info
 
       - name: Install Python packages
         run: |
