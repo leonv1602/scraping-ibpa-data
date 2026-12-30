@@ -13,21 +13,23 @@ import re
 import urllib.request
 import weasyprint
 from weasyprint import HTML
-
-# %%
-#pip freeze > requirements.txt
+from io import StringIO
 
 # %% [markdown]
 # # Initialization
 
 # %%
-# Define the URL of the website
 url = "https://www.phei.co.id/Data/HPW-dan-Imbal-Hasil"
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+}
 
-response = requests.get(url)
+response = requests.get(url, headers=headers)
 html_response = response.content
 text_find = response.text
-df_list = pd.read_html(html_response)
+
+# Wrap the HTML text in StringIO so pandas reads it as HTML, not a file path
+df_list = pd.read_html(StringIO(response.text))
 
 # %%
 start_ = re.search('<div id="dnn_ctr1477_GovernmentBondBenchmark_idIGSYC_tdTgl">', text_find).start()
@@ -59,7 +61,14 @@ dict_month_number = {"Januari": "01",
                      "Desember": "12",}
 
 # %%
-sub_path = f'Scrape PHEI/{clean_date.split("-")[2]}-{dict_month_number.get(clean_date.split("-")[1])}-{clean_date.split("-")[1]}'
+sub_path_year = f"Scrape PHEI/{clean_date.split("-")[2]}"
+try:
+    os.makedirs(sub_path_year)
+    print(f"Folder {sub_path_year} created!")
+except FileExistsError:
+    print(f"Folder {sub_path_year} already exists")
+
+sub_path = f'{sub_path_year}/{clean_date.split("-")[2]}-{dict_month_number.get(clean_date.split("-")[1])}-{clean_date.split("-")[1]}'
 try:
     os.makedirs(sub_path)
     print(f"Folder {sub_path} created!")
@@ -88,6 +97,13 @@ except FileExistsError:
     print(f"Folder {sub_path_pdf_image} already exists")
 
 # %% [markdown]
+# # Saving URL as PDF
+
+# %%
+pdf_path = f'{sub_path_pdf_image}/{clean_date}.pdf'
+HTML(url).write_pdf(pdf_path)
+
+# %% [markdown]
 # # Saving Image as PDF
 
 # %%
@@ -96,12 +112,6 @@ img_location_url = text_find[re.search('ChartPic', text_find).start():re.search(
 imgURL = "https://www.phei.co.id/"+img_location_url
 urllib.request.urlretrieve(imgURL,f'{sub_path_image}/{clean_date}.jpeg')
 
-# %% [markdown]
-# # Saving URL as PDF
-
-# %%
-pdf_path = f'{sub_path_pdf_image}/{clean_date}.pdf'
-HTML(url).write_pdf(pdf_path)
 
 # %%
 def prepare_data(df, type_df):
@@ -124,7 +134,10 @@ bond_data = pd.concat((sbn_data,
 
 # %%
 bond_data.iloc[:,1] /= 100
-bond_data.iloc[:,2:-1] /= 10000
+
+# %%
+bond_data[bond_data.columns[1]] = bond_data.iloc[:, 1] / 100
+bond_data[bond_data.columns[3:-1]] = bond_data.iloc[:, 3:-1] / 10000
 bond_data
 
 # %%
@@ -173,9 +186,9 @@ df.to_excel(f'{sub_path}/Yield-Curve-{clean_date}.xlsx',
 # # Saving Corporate Bond Data
 
 # %%
-corporate_bond = df_list[5].iloc[:,1:-1]
-corporate_bond.iloc[:,0] /= 10
-corporate_bond.iloc[:,1:] /= 1e6
+corporate_bond = df_list[5].iloc[:, 1:-1].copy()
+corporate_bond[corporate_bond.columns[0]] = corporate_bond.iloc[:, 0] / 10
+corporate_bond[corporate_bond.columns[1:]] = corporate_bond.iloc[:, 1:] / 1e6
 corporate_bond
 
 # %%
