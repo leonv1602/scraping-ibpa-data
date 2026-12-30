@@ -133,9 +133,6 @@ bond_data = pd.concat((sbn_data,
                              retail_data), axis = 0).reset_index(drop = True)
 
 # %%
-bond_data.iloc[:,1] /= 100
-
-# %%
 bond_data[bond_data.columns[1]] = bond_data.iloc[:, 1] / 100
 bond_data[bond_data.columns[3:-1]] = bond_data.iloc[:, 3:-1] / 10000
 bond_data
