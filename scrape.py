@@ -101,7 +101,7 @@ except FileExistsError:
 
 # %%
 pdf_path = f'{sub_path_pdf_image}/{clean_date}.pdf'
-HTML(url).write_pdf(pdf_path)
+HTML(string=text_find, base_url=url).write_pdf(pdf_path)
 
 # %% [markdown]
 # # Saving Image as PDF
